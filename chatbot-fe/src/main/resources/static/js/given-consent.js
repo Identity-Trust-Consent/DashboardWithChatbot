@@ -51,14 +51,18 @@
             if (!Array.isArray(data.consents)) throw new Error('Unable to load your consents. Please try again.');
             status.textContent = data.consents.length ? data.consents.length + (data.consents.length === 1 ? ' consent for this application' : ' consents for this application') : 'You have not given any consent for this application yet.';
             data.consents.forEach(function (consent) {
+                var purpose = consent.consentPurpose || {};
+                var unit = consent.businessUnit || {};
+                var process = consent.businessProcess || {};
+                var processing = consent.processingPurpose || {};
                 var card = document.createElement('article');
                 card.className = 'consent-record';
                 var rule = consent.businessProcessRule || {};
                 var header = element('div', 'consent-card-header');
                 var titleRow = element('div', 'consent-card-title-row');
                 var title = element('div');
-                title.appendChild(element('h6', 'consent-card-title', consent.consentPurpose.name));
-                title.appendChild(element('p', 'consent-card-org', consent.businessUnit.name));
+                title.appendChild(element('h6', 'consent-card-title', purpose.name || 'Consent details'));
+                title.appendChild(element('p', 'consent-card-org', unit.name || ''));
                 titleRow.appendChild(title);
                 var state = consent.status || 'unknown';
                 var stateLabel = state === 'accepted' ? 'Active' : state.replace(/_/g, ' ').replace(/^./, function (letter) { return letter.toUpperCase(); });
@@ -74,11 +78,29 @@
                 var body = element('div', 'consent-card-body');
                 body.appendChild(element('h6', 'consent-section-label', 'Purpose & processing'));
                 var list = document.createElement('dl');
-                detail(list, 'Notice / process', consent.businessProcess.name + ' · Version ' + consent.businessProcess.version);
-                detail(list, 'Consent purpose', consent.consentPurpose.description);
-                detail(list, 'Processing purpose', consent.processingPurpose.name);
-                detail(list, 'Processing details', consent.processingPurpose.description);
+                detail(list, 'Notice / process', (process.name || 'Not specified') + (process.version != null ? ' · Version ' + process.version : ''));
+                detail(list, 'Consent purpose', purpose.description);
+                detail(list, 'Processing purpose', processing.name);
+                detail(list, 'Processing details', processing.description);
                 body.appendChild(list);
+                if (consent.forMinor === true) {
+                    body.appendChild(element('h6', 'consent-section-label', 'Parent / guardian consent'));
+                    var guardian = consent.guardian || {};
+                    var parentList = document.createElement('dl');
+                    detail(parentList, 'Consent given for', 'Child / minor');
+                    detail(parentList, 'Parent / guardian name', guardian.name);
+                    detail(parentList, 'Email address', guardian.email);
+                    if (guardian.emailVerified === true) detail(parentList, 'Email verification', 'Verified with email OTP');
+                    var relationship = guardian.relationship === 'parent' ? 'Parent' : guardian.relationship === 'lawful_guardian' ? 'Lawful guardian' : guardian.relationship;
+                    detail(parentList, 'Relationship', relationship);
+                    detail(parentList, 'Verification method', guardian.verificationMethod ? guardian.verificationMethod.replace(/_/g, ' ') : 'Not recorded');
+                    detail(parentList, 'Verification status', guardian.mode === 'DEMO_ONLY' ? 'Demo only — identity and guardianship unverified' : guardian.identityVerified === true ? 'Identity verified' : 'Not recorded as verified');
+                    detail(parentList, 'Recorded on', date(guardian.recordedAt));
+                    body.appendChild(parentList);
+                    if (!guardian.name && !guardian.email) {
+                        body.appendChild(element('p', 'text-muted', 'Parent / guardian details were not recorded with this consent.'));
+                    }
+                }
                 body.appendChild(element('h6', 'consent-section-label', 'Data you have shared'));
                 var attributes = element('div', 'consent-data-tags');
                 (consent.userAttributeNames && consent.userAttributeNames.length ? consent.userAttributeNames : ['Not specified']).forEach(function (name) {
