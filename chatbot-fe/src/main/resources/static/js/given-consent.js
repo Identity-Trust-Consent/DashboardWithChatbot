@@ -48,6 +48,11 @@
             if (response.redirected) throw new Error('Your session has expired. Sign in again to view your consents.');
             var data = await response.json();
             if (!response.ok) throw new Error(data.message || 'Unable to load your consents. Please try again.');
+            if (Array.isArray(data.notices)) {
+                status.textContent = data.notices.length ? 'Your own registration consent' : 'No registration consent was found for your account.';
+                data.notices.forEach(function (notice) { records.appendChild(noticeCard(notice)); });
+                return;
+            }
             if (!Array.isArray(data.consents)) throw new Error('Unable to load your consents. Please try again.');
             status.textContent = data.consents.length ? data.consents.length + (data.consents.length === 1 ? ' consent for this application' : ' consents for this application') : 'You have not given any consent for this application yet.';
             data.consents.forEach(function (consent) {
@@ -140,11 +145,59 @@
             }
         }
     }
-    $(modal).on('show.bs.modal', load);
+    function noticeCard(notice, childName) {
+        var template = notice.template || {};
+        var card = element('article', 'consent-record');
+        var header = element('div', 'consent-card-header');
+        header.appendChild(element('h6', 'consent-card-title', template.name || 'Registration consent notice'));
+        if (childName) header.appendChild(element('p', 'consent-card-org', 'Child: ' + childName));
+        header.appendChild(element('span', 'consent-status active', 'Consent given'));
+        card.appendChild(header);
+        var body = element('div', 'consent-card-body');
+        var info = document.createElement('dl');
+        detail(info, 'Organisation', template.organizationName);
+        detail(info, 'Notice version', template.version != null ? String(template.version) : 'Not specified');
+        detail(info, 'Given on', date(notice.givenAt));
+        if (template.grantDescription) detail(info, 'Why consent was requested', template.grantDescription);
+        body.appendChild(info);
+        body.appendChild(element('h6', 'consent-section-label', 'Activities agreed to'));
+        (notice.activities || []).forEach(function (activity) {
+            var block = element('div', 'mb-3');
+            block.appendChild(element('strong', '', activity.name || activity.purposeName || 'Activity'));
+            if (activity.description) block.appendChild(element('p', 'mb-1', activity.description));
+            if (activity.status && activity.status !== 'accepted') block.appendChild(element('p', 'text-muted mb-1', 'Current status: ' + activity.status));
+            body.appendChild(block);
+        });
+        card.appendChild(body);
+        return card;
+    }
+    async function loadGuardianConsents() {
+        var target = document.getElementById('guardianGivenConsentRecords');
+        var message = document.getElementById('guardianGivenConsentStatus');
+        target.replaceChildren();
+        message.textContent = '';
+        try {
+            var response = await fetch(modal.dataset.guardianConsentUrl, { cache: 'no-store', credentials: 'same-origin', headers: { Accept: 'application/json' } });
+            if (response.status === 403) return;
+            if (!response.ok || response.redirected) throw new Error('Unable to load consents given for children.');
+            var data = await response.json();
+            if (!Array.isArray(data.consents)) throw new Error('Unable to load consents given for children.');
+            if (!data.consents.length) return;
+            target.appendChild(element('h6', 'consent-section-label mt-4', 'Consent given for children'));
+            data.consents.forEach(function (entry) {
+                target.appendChild(noticeCard(entry.notice || {}, entry.childName || 'Not specified'));
+            });
+        } catch (error) {
+            message.textContent = 'Unable to load consents given for children. Please try again.';
+            message.className = 'text-danger';
+            retry.hidden = false;
+        }
+    }
+    $(modal).on('show.bs.modal', function () { load(); loadGuardianConsents(); });
     $(modal).on('hidden.bs.modal', function () {
         if (pending) pending.abort();
     });
-    retry.addEventListener('click', load);
+    retry.addEventListener('click', function () { load(); loadGuardianConsents(); });
     // Refresh statuses after the user returns from the consent action page.
     window.addEventListener('focus', function () {
         if (modal.classList.contains('show') && !pending) load();

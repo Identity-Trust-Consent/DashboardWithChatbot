@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><title>Parent or guardian consent</title>
+<style>body{font:16px system-ui;background:#f4f6fb;color:#1f2a44;margin:0}main{max-width:760px;margin:40px auto;background:white;padding:32px;border-radius:14px}label{display:block;margin:12px 0}button{padding:10px 18px;background:#304fc0;color:white;border:0;border-radius:6px;cursor:pointer}.error{color:#a02020}.success{color:#137139}.activity{padding:12px;border:1px solid #ddd;border-radius:8px;margin:10px 0}</style></head><body><main>
+<a href="/dashboard">Back to profile</a><h1>Parent or guardian consent</h1>
+<p class="error" th:if="${error}" th:text="${error}"></p><p class="success" th:if="${success}" th:text="${success}"></p>
+<div th:if="${requests != null}"><p th:if="${#lists.isEmpty(requests)}">There are no pending requests for your account email.</p>
+<div th:each="item : ${requests}"><p>Consent requested for <strong th:text="${item.minor_name}"></strong></p><form method="post" th:action="@{/identity/guardian-consents/{id}/code(id=${item.id})}"><button>Send verification code</button></form></div></div>
+<form th:if="${codeId != null}" method="post" th:action="@{/identity/guardian-consents/{id}/notice(id=${codeId})}"><label>Enter the code sent to your email <input name="code" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric"></label><button>Review consent notice</button></form>
+<section th:if="${notice != null}"><h2 th:text="${notice.template.name}"></h2><p th:text="${notice.template.grantDescription}"></p>
+<p>Minor: <strong th:text="${notice.dataPrincipalId}"></strong></p><h3>Parent / guardian details</h3>
+<p><span th:text="${notice.guardian.name}"></span> ? <span th:text="${notice.guardian.email}"></span> ? <span th:text="${notice.guardian.relationship}"></span> ? <span th:text="${notice.guardian.dateOfBirth}"></span></p>
+<form method="post" th:action="@{/identity/guardian-consents/{id}/accept(id=${noticeId})}"><div class="activity" th:each="activity : ${notice.activities}">
+<label><input type="checkbox" name="selected" th:value="${activity.id}" th:checked="${activity.mandatory}" th:attr="required=${activity.mandatory}? 'required' : null"><strong th:text="${activity.name}"></strong> <span th:if="${activity.mandatory}">(required)</span></label><p th:text="${activity.description}"></p><p th:text="${activity.purposeName}"></p></div>
+<label><input type="checkbox" name="declaration" value="true" required> I declare that I am this child?s parent or lawful guardian and agree to the selected activities.</label><button>Agree and activate account</button></form></section>
+<p th:if="${requests == null}"><a href="/identity/guardian-consents">Return to pending requests</a></p>
+</main></body></html>
