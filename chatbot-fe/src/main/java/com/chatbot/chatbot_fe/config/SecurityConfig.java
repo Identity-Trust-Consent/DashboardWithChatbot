@@ -51,7 +51,9 @@ public class SecurityConfig {
             .headers(headers -> headers
             .frameOptions(frame -> frame.sameOrigin())
             )
-            .csrf(csrf -> csrf.disable()); // keep disabled for REST endpoints
+            .csrf(csrf -> csrf.requireCsrfProtectionMatcher(request ->
+                request.getRequestURI().startsWith(request.getContextPath()+"/identity/guardian-consents")
+                && !java.util.Set.of("GET", "HEAD", "OPTIONS", "TRACE").contains(request.getMethod())));
 
         return http.build();
     }

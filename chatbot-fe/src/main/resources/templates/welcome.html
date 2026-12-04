@@ -1,143 +1,85 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Welcome - Employee Management</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+    <meta name="theme-color" content="#f5f7fc"/>
+    <title>Enterprise Digital Platform × Astitva</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet"/>
     <style>
-        * { box-sizing: border-box; }
-        body {
-            min-height: 100vh;
-            margin: 0;
-            display: grid;
-            place-items: center;
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
-            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
-            background:
-                radial-gradient(circle at 0% 12%, rgba(255, 255, 255, 0.78), transparent 31%),
-                linear-gradient(140deg, #eef3ff 0%, #dbe5fa 43%, #b7c9f3 100%);
-            color: #17233b;
-            padding: 24px;
-        }
-        body::before,
-        body::after {
-            content: '';
-            position: absolute;
-            z-index: -1;
-            border: 1px solid rgba(74, 113, 207, 0.18);
-            border-radius: 50%;
-            pointer-events: none;
-        }
-        body::before {
-            width: 760px;
-            height: 760px;
-            top: -430px;
-            right: -120px;
-            box-shadow: 0 0 0 76px rgba(255, 255, 255, 0.14), 0 0 0 154px rgba(255, 255, 255, 0.10);
-        }
-        body::after {
-            width: 620px;
-            height: 620px;
-            bottom: -420px;
-            left: -225px;
-            box-shadow: 0 0 0 72px rgba(255, 255, 255, 0.13), 0 0 0 145px rgba(255, 255, 255, 0.08);
-        }
-        main {
-            position: relative;
-            z-index: 1;
-            width: min(720px, 100%);
-            text-align: center;
-            padding: clamp(36px, 6vw, 72px);
-            border: 1px solid #dce4f0;
-            border-radius: 24px;
-            background: rgba(255, 255, 255, 0.88);
-            box-shadow: 0 20px 56px rgba(31, 52, 100, 0.14);
-        }
-        .mark {
-            width: 68px;
-            height: 68px;
-            margin: 0 auto 20px;
-            display: grid;
-            place-items: center;
-            border: 1px solid #cbd7ff;
-            border-radius: 16px;
-            background: linear-gradient(135deg, #426ff0, #7956df);
-            box-shadow: 0 10px 24px rgba(66, 111, 240, 0.24);
-            color: #fff;
-            font-size: 28px;
-        }
-        h1 {
-            margin: 0 0 12px;
-            font-size: clamp(34px, 7vw, 64px);
-            line-height: 1;
-            font-weight: 900;
-        }
-        p {
-            width: min(560px, 100%);
-            margin: 0 auto 30px;
-            color: #60718a;
-            font-size: 18px;
-            font-weight: 700;
-        }
-        .actions {
-            display: flex;
-            justify-content: center;
-            gap: 14px;
-            flex-wrap: wrap;
-        }
-        .action-link {
-            min-width: 156px;
-            min-height: 48px;
-            border: 0;
-            border-radius: 8px;
-            padding: 13px 20px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 9px;
-            font: inherit;
-            font-weight: 900;
-            text-decoration: none;
-        }
-        .primary {
-            background: linear-gradient(110deg, #285cf1, #6d4fdb);
-            color: #ffffff;
-            box-shadow: 0 8px 20px rgba(51, 86, 213, 0.25);
-        }
-        .secondary {
-            background: #ffffff;
-            color: #2852ba;
-            border: 1px solid #aabde8;
-        }
-        .action-link:hover { transform: translateY(-1px); }
-        .primary:hover { background: linear-gradient(110deg, #3c6bf3, #7a5de2); }
-        .secondary:hover { background: #f4f7fc; border-color: #7092dc; }
-        @media (max-width: 600px) {
-            main { padding: 36px 22px; border-radius: 18px; }
-            h1 { font-size: 42px; }
-        }
+        :root{color-scheme:light;--ink:#17233b;--muted:#647594;--green:#2858c5;--line:#dce5f2;--paper:#f5f7fc}
+        *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased} a{color:inherit} svg{display:block} .wrap{width:min(1370px,calc(100% - 96px));margin:auto}
+        .topbar{height:92px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e1e8f3;gap:24px}.client-brand,.powered{display:flex;align-items:center;gap:12px}.client-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#315bc2;color:white}.brand-name{font:800 14px/1.15 Manrope,sans-serif;letter-spacing:-.03em}.brand-caption{display:block;margin-top:5px;color:#8190aa;font-size:10px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}.powered{font-size:12px;color:#7586a2}.powered strong{color:#305ac0;letter-spacing:.11em;font:800 13px Manrope,sans-serif}.powered-dot{width:6px;height:6px;border-radius:50%;background:#8da9e8}
+        .hero{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;min-height:560px;padding:58px 0 68px}.hero-copy{max-width:595px}.eyebrow{display:inline-flex;align-items:center;gap:9px;margin-bottom:26px;color:#3e67c0;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:'';width:25px;height:1px;background:#9ab3e3}.hero h1{margin:0;font:800 clamp(44px,4.8vw,70px)/1.08 Manrope,sans-serif;letter-spacing:-.065em}.hero h1 span{color:#4268d3}.intro{max-width:490px;margin:24px 0 0;color:#687c9a;font-size:16px;line-height:1.8}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:32px}.button{min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:9px;padding:0 23px;text-decoration:none;font-size:13px;font-weight:700;transition:transform .2s,box-shadow .2s,background .2s}.button:hover{transform:translateY(-2px)}.button:focus-visible{outline:3px solid #87aaf4;outline-offset:3px}.button-primary{background:#315ed2;color:#fff;box-shadow:0 10px 24px #315ed229}.button-primary:hover{background:#254cba;box-shadow:0 13px 25px #315ed238}.button-secondary{background:#fff;border:1px solid #ccd9ee;color:#3157a5}.action-note{display:flex;align-items:center;gap:8px;margin-top:23px;color:#8595ad;font-size:12px}.action-note svg{color:#7c9de2}
+        .visual{position:relative;min-height:475px;overflow:hidden;border-radius:22px;background:#1b3776;color:#fff;box-shadow:0 22px 55px #223f8820;isolation:isolate}.visual:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#5579d28c 0,transparent 53%),linear-gradient(140deg,#1b3776,#142759);z-index:-2}.visual:after{content:'';position:absolute;inset:0;opacity:.16;background-image:radial-gradient(#e5edff 0.7px,transparent 0.7px);background-size:17px 17px;mask-image:linear-gradient(to bottom,transparent,#000,transparent);z-index:-1}.visual-top{position:absolute;top:25px;left:29px;right:29px;display:flex;justify-content:space-between;align-items:center;color:#cad9fb;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}.visual-top span:last-child{display:flex;align-items:center;gap:7px;letter-spacing:.04em;text-transform:none}.live-dot{width:6px;height:6px;border-radius:50%;background:#a7c6ff;box-shadow:0 0 0 4px #a7c6ff21}.orbit-system{position:absolute;inset:65px 0 38px;display:grid;place-items:center}.orbit,.orbit:before{position:absolute;border:1px solid #c5d8ff33;border-radius:50%}.orbit{width:320px;height:320px;animation:spin 35s linear infinite}.orbit:before{content:'';inset:35px;border-style:dashed;animation:spin 28s linear infinite reverse}.orbit:after{content:'';position:absolute;top:34px;right:46px;width:8px;height:8px;border-radius:50%;background:#bed5ff;box-shadow:0 0 14px #aecaff}.core{z-index:1;width:205px;height:205px;border:1px solid #d9e7ff45;border-radius:50%;background:radial-gradient(circle at 40% 25%,#678cdf,#294987 70%);box-shadow:0 0 0 13px #b9ceff0b,0 0 55px #a6c6ff23;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.core-mark{width:43px;height:43px;display:grid;place-items:center;margin-bottom:10px;border:1px solid #dbe8ff77;border-radius:14px;color:#e9f0ff}.core-name{font:800 21px Manrope,sans-serif;letter-spacing:.12em}.core-hindi{margin-top:2px;font:500 15px 'Noto Sans Devanagari',sans-serif;color:#d3e0fc}.core-tag{margin-top:10px;color:#c8d9fa;font-size:8px;letter-spacing:.12em;text-transform:uppercase}.floating{position:absolute;display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #d9e6ff42;border-radius:10px;background:#e5edff17;backdrop-filter:blur(8px);box-shadow:0 10px 25px #0715331f;font-size:11px;font-weight:600;animation:float 5s ease-in-out infinite}.floating svg{color:#cbdcff}.floating.identity{top:22%;left:9%}.floating.trust{top:28%;right:8%;animation-delay:-1.6s}.floating.consent{bottom:21%;left:12%;animation-delay:-3s}.floating.access{bottom:17%;right:11%;animation-delay:-.8s}.visual-bottom{position:absolute;bottom:22px;left:29px;right:29px;display:flex;justify-content:space-between;color:#abc1eb;font-size:10px;letter-spacing:.06em}.visual-bottom span:last-child{color:#d4e2ff}
+        .about{padding:56px 0 68px;border-top:1px solid var(--line)}.about-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:31px}.section-kicker{color:#5075cb;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}.about h2{margin:9px 0 0;font:800 clamp(27px,2.6vw,38px)/1.2 Manrope,sans-serif;letter-spacing:-.05em}.about-heading p{max-width:390px;margin:0;color:#7d8da5;font-size:13px;line-height:1.7}.feature-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.feature{min-height:180px;padding:23px 22px;border:1px solid #e0e7f3;border-radius:13px;background:#fff;transition:transform .2s,box-shadow .2s}.feature:hover{transform:translateY(-4px);box-shadow:0 12px 30px #294e8910}.feature-top{display:flex;align-items:center;justify-content:space-between}.feature-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:11px;background:#edf2ff;color:#446bc8}.feature-number{color:#b4c4de;font-size:11px;font-weight:700}.feature h3{margin:21px 0 8px;font:800 15px Manrope,sans-serif;letter-spacing:-.02em}.feature p{margin:0;color:#7c8ca5;font-size:12px;line-height:1.65}.footer{border-top:1px solid var(--line);padding:20px 0 25px;color:#8b9ab0;font-size:11px}.footer .wrap{display:flex;justify-content:space-between;gap:20px}.footer strong{color:#5872ac}
+        /* Let the identity illustration dissolve into the page instead of sitting in a card. */
+        body{background:radial-gradient(ellipse at 8% 16%,#e0eaff 0%,transparent 36%),radial-gradient(ellipse at 87% 24%,#d6e3ff 0%,transparent 39%),linear-gradient(140deg,#f2f6ff 0%,#e8effe 48%,#f5f7ff 100%);background-attachment:fixed}
+        .visual{overflow:visible;border-radius:0;background:transparent;box-shadow:none;color:#213e83}
+        .visual:before{inset:-14%;background:radial-gradient(ellipse at 52% 48%,#7199ee70 0%,#a3bcf35c 28%,#c8d8fb40 47%,transparent 71%);filter:blur(12px);animation:glow 8s ease-in-out infinite alternate}
+        .visual:after{inset:-8%;opacity:.27;background-image:radial-gradient(#557fc9 0.8px,transparent 0.8px);mask-image:radial-gradient(ellipse,#000 12%,transparent 70%)}
+        .visual-top{color:#6684bc}.live-dot{background:#638dee;box-shadow:0 0 0 4px #799cf02c}
+        .orbit,.orbit:before{border-color:#7699db69}.orbit:after{background:#638bec;box-shadow:0 0 16px #648cea}
+        .core{border-color:#b7ccfa;background:radial-gradient(circle at 38% 23%,#89aaf4,#416bc3 72%);box-shadow:0 0 0 13px #7197ed16,0 0 70px #759bed78;color:#fff}
+        .floating{color:#31559a;border-color:#b9cdf2;background:#ffffffa8;box-shadow:0 10px 25px #4169ac16}.floating svg{color:#4a73c9}
+        .visual-bottom{color:#7f9ac7}.visual-bottom span:last-child{color:#6684bc}
+        @media(min-width:521px){.orbit{width:370px;height:370px}.core{width:235px;height:235px}.core-name{font-size:24px}.core-hindi{font-size:17px}.core-tag{font-size:9px}}
+        @keyframes glow{from{transform:scale(.95);opacity:.8}to{transform:scale(1.08);opacity:1}}
+        @keyframes spin{to{transform:rotate(360deg)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+        @media(max-width:900px){.wrap{width:min(100% - 48px,720px)}.hero{grid-template-columns:1fr;gap:40px;padding:55px 0}.hero-copy{max-width:680px}.visual{min-height:440px}.feature-grid{grid-template-columns:repeat(2,1fr)}.about-heading{align-items:start;flex-direction:column}.about-heading p{max-width:550px}}
+        @media(max-width:520px){.wrap{width:calc(100% - 36px)}.topbar{height:76px}.powered{font-size:0;gap:6px}.powered strong{font-size:11px}.hero{padding:45px 0}.hero h1{font-size:43px}.intro{font-size:15px}.actions .button{flex:1;padding:0 15px}.visual{min-height:365px}.visual-top{left:18px;right:18px}.orbit{width:250px;height:250px}.core{width:164px;height:164px}.core-mark{width:36px;height:36px;margin-bottom:6px}.core-name{font-size:18px}.floating{font-size:10px;padding:8px}.floating.identity{left:4%}.floating.trust{right:4%}.floating.consent{left:6%}.floating.access{right:5%}.visual-bottom{left:18px;right:18px}.feature-grid{grid-template-columns:1fr 1fr;gap:10px}.feature{padding:17px;min-height:190px}.about{padding:43px 0}.footer .wrap{flex-direction:column;gap:8px}}
+        @media(max-width:360px){.feature-grid{grid-template-columns:1fr}.feature{min-height:0}.actions .button{width:100%;flex:auto}}
+        /* Place labels above and below the orbit so they never cover it. */
+        .orbit-system{inset:0}
+        .floating.identity{top:9%;bottom:auto;left:8%;right:auto}
+        .floating.trust{top:9%;bottom:auto;left:auto;right:8%}
+        .floating.consent{top:auto;bottom:9%;left:8%;right:auto}
+        .floating.access{top:auto;bottom:9%;left:auto;right:8%}
+        @media(max-width:520px){.visual{min-height:350px}.orbit{width:220px;height:220px}.core{width:150px;height:150px}.floating.identity,.floating.consent{left:0}.floating.trust,.floating.access{right:0}.floating.identity,.floating.trust{top:8%}.floating.consent,.floating.access{bottom:8%}}
+
+        /* Reference layout: a self-contained identity panel with balanced labels. */
+        .visual{overflow:hidden;border-radius:22px;background:#1b3776;color:#fff;box-shadow:0 22px 55px #223f8820}
+        .visual:before{inset:0;filter:none;animation:none;background:radial-gradient(ellipse at 50% 46%,#5579d28c 0,transparent 53%),linear-gradient(140deg,#1b3776,#142759)}
+        .visual:after{inset:0;opacity:.16;background-image:radial-gradient(#e5edff 0.7px,transparent 0.7px);mask-image:linear-gradient(to bottom,transparent,#000,transparent)}
+        .visual-top{color:#cad9fb}.live-dot{background:#a7c6ff;box-shadow:0 0 0 4px #a7c6ff21}
+        .orbit-system{inset:65px 0 38px}.orbit,.orbit:before{border-color:#c5d8ff33}.orbit:after{background:#bed5ff;box-shadow:0 0 14px #aecaff}
+        .core{border-color:#d9e7ff45;background:radial-gradient(circle at 40% 25%,#678cdf,#294987 70%);box-shadow:0 0 0 13px #b9ceff0b,0 0 55px #a6c6ff23}
+        .floating{color:#fff;border-color:#d9e6ff42;background:#e5edff17;box-shadow:0 10px 25px #0715331f}.floating svg{color:#cbdcff}
+        .floating.identity{top:22%;left:9%;right:auto;bottom:auto}.floating.trust{top:28%;right:8%;left:auto;bottom:auto}.floating.consent{bottom:21%;left:12%;top:auto;right:auto}.floating.access{bottom:17%;right:11%;top:auto;left:auto}
+        .visual-bottom{color:#abc1eb}.visual-bottom span:last-child{color:#d4e2ff}
+        @media(min-width:521px){.orbit{width:320px;height:320px}.core{width:205px;height:205px}.core-name{font-size:21px}.core-hindi{font-size:15px}.core-tag{font-size:8px}}
+        @media(max-width:520px){.visual{min-height:365px}.orbit{width:200px;height:200px}.core{width:140px;height:140px}.floating.identity{top:8%;left:3%}.floating.trust{top:8%;right:3%}.floating.consent{bottom:8%;left:3%}.floating.access{bottom:8%;right:3%}.visual-top{font-size:8px}.visual-bottom{font-size:8px}}
+        @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
     </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.3-4 2.6-6 7-6s6.7 2 7 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="icon-trust" viewBox="0 0 24 24"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-consent" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 4.5h6M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<header class="wrap topbar">
+    <div class="client-brand"><span class="client-mark"><svg width="23" height="23"><use href="#icon-layers"/></svg></span><span class="brand-name">Enterprise<br/>Digital Platform<span class="brand-caption">Client application</span></span></div>
+    <div class="powered"><span>Identity powered by</span><span class="powered-dot"></span><strong>ASTITVA</strong></div>
+</header>
 <main>
-    <div class="mark"><i class="fas fa-layer-group"></i></div>
-    <h1>Employee Management</h1>
-    <p>Access your dashboard through Identity OS.</p>
-    <div class="actions">
-        <a class="action-link primary" th:href="${identityLoginUrl}">
-            <i class="fas fa-right-to-bracket"></i>
-            Login
-        </a>
-        <a class="action-link secondary" th:href="${identityRegisterUrl}">
-            <i class="fas fa-user-plus"></i>
-            Register
-        </a>
-    </div>
+    <section class="wrap hero" aria-labelledby="hero-title">
+        <div class="hero-copy"><div class="eyebrow">A more trusted digital experience</div><h1 id="hero-title">Your platform.<br/><span>Your identity.</span><br/>Your choice.</h1><p class="intro">Welcome to Enterprise Digital Platform. Sign in or create an account with Astitva for a seamless identity, trust and consent experience.</p><div class="actions"><a class="button button-primary" th:href="${identityLoginUrl}">Login to your account <svg width="17" height="17" aria-hidden="true"><use href="#icon-arrow"/></svg></a><a class="button button-secondary" th:href="${identityRegisterUrl}">Create an account <svg width="17" height="17" aria-hidden="true"><use href="#icon-arrow"/></svg></a></div><div class="action-note"><svg width="16" height="16" aria-hidden="true"><use href="#icon-shield"/></svg> Secure access through Astitva</div></div>
+        <div class="visual" aria-label="Astitva connects identity, trust, consent and access"><div class="visual-top"><span>The identity layer</span><span><i class="live-dot"></i> Connected to your application</span></div><div class="orbit-system" aria-hidden="true"><div class="orbit"></div><div class="core"><span class="core-mark"><svg width="28" height="28"><use href="#icon-shield"/></svg></span><span class="core-name">ASTITVA</span><span class="core-hindi" lang="hi">अस्तित्व</span><span class="core-tag">Identity · Trust · Consent</span></div><div class="floating identity"><svg width="17" height="17"><use href="#icon-user"/></svg>Identity</div><div class="floating trust"><svg width="17" height="17"><use href="#icon-trust"/></svg>Trust</div><div class="floating consent"><svg width="17" height="17"><use href="#icon-consent"/></svg>Consent</div><div class="floating access"><svg width="17" height="17"><use href="#icon-lock"/></svg>Access</div></div><div class="visual-bottom"><span>ONE CONNECTED EXPERIENCE</span><span>Built around you ?</span></div></div>
+    </section>
+    <section class="about" aria-labelledby="about-title"><div class="wrap"><div class="about-heading"><div><span class="section-kicker">Meet Astitva · अस्तित्व</span><h2 id="about-title">Why Astitva works</h2></div><p><strong>Unified Digital Identity &amp; Trust Platform.</strong><br/>Empowering identity, building trust, and protecting consent.</p></div><div class="feature-grid">
+        <article class="feature"><div class="feature-top"><span class="feature-icon"><svg width="20" height="20" aria-hidden="true"><use href="#icon-user"/></svg></span><span class="feature-number">01</span></div><h3>Identity</h3><p>Establishes and manages an individual’s digital identity.</p></article>
+        <article class="feature"><div class="feature-top"><span class="feature-icon"><svg width="20" height="20" aria-hidden="true"><use href="#icon-trust"/></svg></span><span class="feature-number">02</span></div><h3>Trust</h3><p>Evaluates identity reliability through trust scores and risk assessment.</p></article>
+        <article class="feature"><div class="feature-top"><span class="feature-icon"><svg width="20" height="20" aria-hidden="true"><use href="#icon-consent"/></svg></span><span class="feature-number">03</span></div><h3>Consent</h3><p>Respects individual choices, permissions and privacy.</p></article>
+        <article class="feature"><div class="feature-top"><span class="feature-icon"><svg width="20" height="20" aria-hidden="true"><use href="#icon-lock"/></svg></span><span class="feature-number">04</span></div><h3>Access</h3><p>Enables secure and controlled application access.</p></article>
+    </div></div></section>
 </main>
+<footer class="footer"><div class="wrap"><span>Enterprise Digital Platform <span aria-hidden="true">·</span> Client application</span><span>Identity, trust and consent powered by <strong>ASTITVA</strong></span></div></footer>
 </body>
 </html>
