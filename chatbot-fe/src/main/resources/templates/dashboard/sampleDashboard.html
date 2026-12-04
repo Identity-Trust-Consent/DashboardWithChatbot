@@ -1208,6 +1208,22 @@
     </div>
 </div>
 
+    <div id="guardianActivationAlert" class="alert alert-success mb-4" role="alert" hidden
+         th:data-given-url="@{/identity/guardian-consents/api/given}">
+        <i class="fas fa-check-circle mr-2" aria-hidden="true"></i>
+        <strong id="guardianActivationMessage"></strong>
+    </div>
+
+    <div id="guardianConsentLink" class="alert alert-warning mb-4" role="alert" hidden
+         style="border-left: 4px solid #e0a800;"
+         th:data-eligibility-url="@{/identity/guardian-consents/api/eligibility}">
+        <h5 class="alert-heading mb-0">
+            <i class="fas fa-exclamation-triangle mr-2" aria-hidden="true"></i>
+            <a class="alert-link" th:href="@{/identity/guardian-consents}">Parent / guardian consent requests</a>
+            <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+        </h5>
+    </div>
+
     <!-- ============================================================
          LIST SECTION (built by JS)
     ============================================================ -->
