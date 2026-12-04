@@ -6,13 +6,15 @@
     <title>Logout - EDP Portal</title>
 </head>
 <body>
-<script>
+<p th:if="${logoutWarning}" th:text="${logoutWarning}"></p>
+<p th:if="${logoutWarning}"><a href="/">Return to the application</a></p>
+<script th:inline="javascript">
     localStorage.removeItem('access_token');
     localStorage.removeItem('identity_code');
     localStorage.removeItem('token_type');
     localStorage.removeItem('client_id');
     localStorage.removeItem('username');
-    window.location.href = '/';
+    if (!/*[[${logoutWarning != null}]]*/ false) window.location.href = '/';
 </script>
 </body>
 </html>

@@ -42,6 +42,9 @@ public class LoginController {
     @Value("${identity.os.trust-score-path}")
     private String trustScorePath;
 
+    @Value("${identity.os.integration-url:http://localhost:8081}")
+    private String onboardingUrl;
+
     @GetMapping("/")
     public String welcomePage(Model model) {
         addIdentityModel(model);
@@ -151,11 +154,24 @@ public class LoginController {
     }
 
     @RequestMapping("/logout")
-    public String logout(HttpServletRequest request) {
+    public String logout(HttpServletRequest request, Model model) {
         // In OIDC mode logout is a CSRF-protected POST /perform-logout handled by Spring.
         if (oidcEnabled) return "logout";
-        SecurityContextHolder.clearContext();
         HttpSession session = request.getSession(false);
+        String accessToken = session == null ? null : (String) session.getAttribute("access_token");
+        if (accessToken != null && !accessToken.isBlank()) {
+            try {
+                var factory = new org.springframework.http.client.SimpleClientHttpRequestFactory();
+                factory.setConnectTimeout(java.time.Duration.ofSeconds(3));
+                factory.setReadTimeout(java.time.Duration.ofSeconds(5));
+                org.springframework.web.client.RestClient.builder().requestFactory(factory).build().post()
+                    .uri(onboardingUrl.replaceAll("/+$", "") + "/api/v1/onboarding/identity/logout")
+                    .headers(h -> h.setBearerAuth(accessToken)).retrieve().toBodilessEntity();
+            } catch (RuntimeException failure) {
+                model.addAttribute("logoutWarning", "You have signed out of this application, but Identity OS could not confirm that your identity session ended.");
+            }
+        }
+        SecurityContextHolder.clearContext();
         if (session != null) {
             session.invalidate();
         }

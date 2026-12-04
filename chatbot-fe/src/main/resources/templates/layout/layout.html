@@ -688,6 +688,7 @@
                         <i class="fas fa-clipboard-check" aria-hidden="true"></i>
                         <span>Check given consent</span>
                     </button>
+                    <button type="button" class="user-trust-link" data-toggle="modal" data-target="#rememberedBrowsersModal"><i class="fas fa-laptop" aria-hidden="true"></i><span>Remembered browsers</span></button>
                     <a id="guardianConsentLink" class="user-trust-link" hidden th:href="@{/identity/guardian-consents}" th:data-eligibility-url="@{/identity/guardian-consents/api/eligibility}"><i class="fas fa-user-shield" aria-hidden="true"></i><span>Parent / guardian consent requests</span></a>
                     </div>
                     <div class="user-detail-list">
@@ -697,7 +698,7 @@
                     </div>
                 </div>
                 <div class="user-menu-footer">
-                    <form th:action="@{/logout}" method="post">
+                    <form th:action="${@environment.getProperty('identity.os.oidc.enabled', 'false') == 'true'} ? @{/perform-logout} : @{/logout}" method="post">
                         <input type="hidden"
                                th:if="${_csrf}"
                                th:name="${_csrf.parameterName}"
@@ -779,7 +780,7 @@
             </div>
             <div class="modal-footer border-0 justify-content-center pb-4">
                 <button class="btn btn-secondary px-4" data-dismiss="modal">Cancel</button>
-                <form th:action="@{/logout}" method="post" class="d-inline">
+                <form th:action="${@environment.getProperty('identity.os.oidc.enabled', 'false') == 'true'} ? @{/perform-logout} : @{/logout}" method="post" class="d-inline">
                     <input type="hidden"
                            th:if="${_csrf}"
                            th:name="${_csrf.parameterName}"
@@ -891,6 +892,61 @@
 </script>
 
 <!-- Page-specific scripts slot -->
+<div class="modal fade" id="rememberedBrowsersModal" tabindex="-1" role="dialog" aria-labelledby="rememberedBrowsersTitle" aria-hidden="true">
+  <div class="modal-dialog" role="document"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="rememberedBrowsersTitle">Remembered browsers</h5><button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button></div>
+    <div class="modal-body"><p>Browsers you chose to remember for this account.</p><div id="rememberedBrowsersList" aria-live="polite"></div></div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button></div>
+  </div></div>
+</div>
+<script th:inline="javascript">
+    (function () {
+        var base = /*[[${@environment.getProperty('identity.os.integration-url', 'http://localhost:8081')}]]*/ 'http://localhost:8081';
+        function verifyBrowser() {
+            var token = localStorage.getItem('access_token');
+            var clientId = localStorage.getItem('client_id');
+            if (!token || !clientId || document.visibilityState === 'hidden') return;
+            fetch(base.replace(/\/$/, '') + '/api/v1/onboarding/identity/browser/check', {
+                method: 'POST', credentials: 'include',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ clientId: clientId })
+            }).catch(function () { /* Missing evidence is handled by the trust service. */ });
+        }
+        verifyBrowser();
+        window.setInterval(verifyBrowser, 300000);
+    })();
+</script>
+<script th:inline="javascript">
+  (function () {
+    var base = /*[[${@environment.getProperty('identity.os.integration-url', 'http://localhost:8081')}]]*/ 'http://localhost:8081';
+    var list = document.getElementById('rememberedBrowsersList');
+    function request(operation, extra) {
+      var token=localStorage.getItem('access_token'), clientId=localStorage.getItem('client_id');
+      if (!token || !clientId) return Promise.reject(new Error('Sign in again to manage browsers.'));
+      return fetch(base.replace(/\/$/, '')+'/api/v1/onboarding/identity/browser/'+operation, {
+        method:'POST', credentials:'include', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+        body:JSON.stringify(Object.assign({clientId:clientId},extra || {}))
+      }).then(function(response) { if (!response.ok) throw new Error('Unable to manage remembered browsers.'); return response.status===204 ? null : response.json(); });
+    }
+    function load() {
+      list.textContent='Loading browsers…';
+      request('list').then(function(items) {
+        list.textContent='';
+        if (!items.length) { list.textContent='No remembered browsers.'; return; }
+        items.forEach(function(item) {
+          var row=document.createElement('div'); row.className='border rounded p-3 mb-2';
+          var name=document.createElement('strong'); name.textContent=item.displayName || 'Browser'; row.appendChild(name);
+          var detail=document.createElement('p'); detail.className='mb-2';
+          detail.textContent='Remembered: '+new Date(item.createdAt).toLocaleString()+(item.lastUsedAt ? ' · Last used: '+new Date(item.lastUsedAt).toLocaleString() : ''); row.appendChild(detail);
+          var remove=document.createElement('button'); remove.type='button'; remove.className='btn btn-outline-danger btn-sm'; remove.textContent='Remove';
+          remove.addEventListener('click',function() { remove.disabled=true; request('revoke',{browserId:item.id}).then(load).catch(function(error) { list.textContent=error.message; }); });
+          row.appendChild(remove); list.appendChild(row);
+        });
+      }).catch(function(error) { list.textContent=error.message; });
+    }
+    if (window.jQuery) window.jQuery('#rememberedBrowsersModal').on('show.bs.modal',load);
+  })();
+</script>
 <script th:src="@{/js/given-consent.js(v='20261202-2')}"></script>
 <script th:src="@{/js/guardian-consent-menu.js}"></script>
 <th:block layout:fragment="scripts"></th:block>
