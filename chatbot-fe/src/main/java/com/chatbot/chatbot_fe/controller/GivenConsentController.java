@@ -15,6 +15,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 @RestController
 public class GivenConsentController {
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
     private final RestClient client;
     private final String identityBaseUrl;
     private final String clientId;
@@ -47,11 +48,23 @@ public class GivenConsentController {
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_JSON).body(body);
         } catch (RestClientResponseException exception) {
             if (exception.getStatusCode().value() == 401) return message(401, "Your session has expired. Sign in again to view your consents.");
-            if (exception.getStatusCode().value() == 403) return message(403, "Your identity has no verified consent identifier.");
+            if (exception.getStatusCode().value() == 403) return message(403, forbiddenMessage(exception.getResponseBodyAsString()));
+            if (exception.getStatusCode().value() == 404) return message(503, "The consent viewing endpoint is unavailable. Restart Identity OS and the consent service with the latest changes.");
             return message(503, "Unable to load your consents. Please try again.");
         } catch (Exception exception) {
             return message(503, "Unable to reach Identity OS. Please try again.");
         }
+    }
+
+    static String forbiddenMessage(String body) {
+        try {
+            var problem = JSON.readTree(body);
+            String detail = problem.path("detail").asText(problem.path("message").asText(""));
+            if ("This identity does not belong to the requested application.".equals(detail)) {
+                return "Your sign-in session belongs to a different application. Sign out and sign in again from this application.";
+            }
+        } catch (Exception ignored) { }
+        return "The consent service denied access. Check that the latest consent service is running and allows signed-in users to view their own consents.";
     }
 
     private ResponseEntity<String> message(int status, String message) {

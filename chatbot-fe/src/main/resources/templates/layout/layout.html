@@ -376,7 +376,7 @@
         .user-menu-actions { display: flex; flex-direction: column; gap: 10px; }
         .user-menu-actions .user-trust-link { min-height: 42px; padding: 8px 12px; text-align: center; line-height: 1.3; }
         .user-consent-link { border: 0; cursor: pointer; }
-        #guardianConsentLink[hidden] { display: none; }
+        #guardianConsentLink[hidden] { display: none !important; }
         #givenConsentModal .modal-dialog { max-width: 880px; }
         #givenConsentModal .modal-content { border: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 80px #14213d33; color: #24324b; }
         #givenConsentModal .modal-header { padding: 24px 28px; align-items: center; border-bottom: 1px solid #e8edf5; }
@@ -678,7 +678,7 @@
                     </div>
                 </div>
                 <div class="user-menu-body">
-                    <p>Want to check your trust score? Click below to view your latest Identity OS trust score.</p>
+                    <p>Want to check your trust score? Click below to view your latest ASTITVA trust score.</p>
                     <div class="user-menu-actions">
                     <a class="user-trust-link" th:href="@{/identity/trust-score}">
                         <i class="fas fa-shield-heart"></i>
@@ -690,6 +690,7 @@
                     </button>
                     <button type="button" class="user-trust-link" data-toggle="modal" data-target="#rememberedBrowsersModal"><i class="fas fa-laptop" aria-hidden="true"></i><span>Remembered browsers</span></button>
                     <a id="guardianConsentLink" class="user-trust-link" hidden th:href="@{/identity/guardian-consents}" th:data-eligibility-url="@{/identity/guardian-consents/api/eligibility}"><i class="fas fa-user-shield" aria-hidden="true"></i><span>Parent / guardian consent requests</span></a>
+
                     </div>
                     <div class="user-detail-list">
                         <div><span>Username</span><strong id="menuDetailUsername">-</strong></div>
@@ -892,6 +893,7 @@
 </script>
 
 <!-- Page-specific scripts slot -->
+
 <div class="modal fade" id="rememberedBrowsersModal" tabindex="-1" role="dialog" aria-labelledby="rememberedBrowsersTitle" aria-hidden="true">
   <div class="modal-dialog" role="document"><div class="modal-content">
     <div class="modal-header"><h5 class="modal-title" id="rememberedBrowsersTitle">Remembered browsers</h5><button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button></div>
@@ -947,8 +949,10 @@
     if (window.jQuery) window.jQuery('#rememberedBrowsersModal').on('show.bs.modal',load);
   })();
 </script>
+
 <script th:src="@{/js/given-consent.js(v='20261202-2')}"></script>
-<script th:src="@{/js/guardian-consent-menu.js}"></script>
+<script th:src="@{/js/guardian-consent-menu.js(v=2)}"></script>
+
 <th:block layout:fragment="scripts"></th:block>
 
 </body>
